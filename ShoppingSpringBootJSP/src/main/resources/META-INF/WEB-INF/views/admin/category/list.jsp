@@ -1,69 +1,85 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 
-<title>Danh sách Category</title>
+<title>Danh sách danh mục</title>
 
-<a href="/admin/categories/add">Add category</a>
+<h2 class="page-title">Quản lý danh mục</h2>
 
-<c:if test="${message != null}">
-    <i>${message}</i>
-</c:if>
+<div class="card">
+    <c:if test="${message != null}">
+        <div class="alert-success"><c:out value="${message}"/></div>
+    </c:if>
 
-<form action="/admin/categories/searchpaginated">
-    <input type="text" name="name" id="name" value="${name}" placeholder="Nhập từ khóa để tìm" />
-    <button type="submit">Search</button>
-</form>
+    <div class="toolbar">
+        <form class="search" action="${pageContext.request.contextPath}/admin/categories/searchpaginated">
+            <input type="text" name="name" id="name" value="<c:out value='${name}'/>"
+                   placeholder="Nhập từ khóa để tìm" />
+            <button class="btn" type="submit">🔍 Tìm kiếm</button>
+        </form>
+        <a class="btn" href="${pageContext.request.contextPath}/admin/categories/add">＋ Thêm danh mục</a>
+    </div>
 
-<c:if test="${!categoryPage.hasContent()}">
-    <p>No Category</p>
-</c:if>
+    <c:if test="${!categoryPage.hasContent()}">
+        <p class="empty">Chưa có danh mục nào.</p>
+    </c:if>
 
-<c:if test="${categoryPage.hasContent()}">
-    <table border="1" cellpadding="6" cellspacing="0">
-        <tr>
-            <th>STT</th>
-            <th>Images</th>
-            <th>Category name</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-        <c:forEach items="${categoryPage.content}" var="cate" varStatus="STT">
-            <tr>
-                <td>${STT.index + 1}</td>
-                <td>${cate.images}</td>
-                <td>${cate.name}</td>
-                <td>${cate.status}</td>
-                <td>
-                    <a href="/admin/categories/edit/${cate.id}">Sửa</a> |
-                    <a href="/admin/categories/delete/${cate.id}">Xóa</a>
-                </td>
-            </tr>
-        </c:forEach>
-    </table>
-</c:if>
+    <c:if test="${categoryPage.hasContent()}">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên danh mục</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <c:forEach items="${categoryPage.content}" var="cate" varStatus="STT">
+                    <tr>
+                        <td>${STT.index + 1}</td>
+                        <td><c:out value="${cate.images}"/></td>
+                        <td><b><c:out value="${cate.name}"/></b></td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${cate.status == 1}"><span class="badge badge-on">Hoạt động</span></c:when>
+                                <c:otherwise><span class="badge badge-off">Ngừng</span></c:otherwise>
+                            </c:choose>
+                        </td>
+                        <td>
+                            <a class="btn btn-sm" href="${pageContext.request.contextPath}/admin/categories/edit/${cate.id}">Sửa</a>
+                            <a class="btn btn-sm btn-danger" href="${pageContext.request.contextPath}/admin/categories/delete/${cate.id}"
+                               onclick="return confirm('Bạn có chắc muốn xóa?');">Xóa</a>
+                        </td>
+                    </tr>
+                </c:forEach>
+            </tbody>
+        </table>
+    </c:if>
 
-<form action="/admin/categories/searchpaginated">
-    <input type="hidden" name="name" value="${name}" />
-    Page size:
-    <select name="size" id="size" onchange="this.form.submit()">
-        <option ${categoryPage.size == 3 ? 'selected' : ''} value="3">3</option>
-        <option ${categoryPage.size == 5 ? 'selected' : ''} value="5">5</option>
-        <option ${categoryPage.size == 10 ? 'selected' : ''} value="10">10</option>
-        <option ${categoryPage.size == 15 ? 'selected' : ''} value="15">15</option>
-        <option ${categoryPage.size == 20 ? 'selected' : ''} value="20">20</option>
-    </select>
-</form>
+    <form class="size-form" action="${pageContext.request.contextPath}/admin/categories/searchpaginated">
+        <input type="hidden" name="name" value="<c:out value='${name}'/>" />
+        Số dòng mỗi trang:
+        <select name="size" id="size" onchange="this.form.submit()">
+            <option ${categoryPage.size == 3 ? 'selected' : ''} value="3">3</option>
+            <option ${categoryPage.size == 5 ? 'selected' : ''} value="5">5</option>
+            <option ${categoryPage.size == 10 ? 'selected' : ''} value="10">10</option>
+            <option ${categoryPage.size == 15 ? 'selected' : ''} value="15">15</option>
+            <option ${categoryPage.size == 20 ? 'selected' : ''} value="20">20</option>
+        </select>
+    </form>
 
-<c:if test="${categoryPage.totalPages > 0}">
-    <ul style="display:flex; list-style:none; gap:8px; padding:0;">
-        <c:forEach items="${pageNumbers}" var="pageNumber">
-            <c:if test="${categoryPage.totalPages > 1}">
-                <li class="${pageNumber == categoryPage.number + 1 ? 'page-item active' : 'page-item'}">
-                    <a href="<c:url value='/admin/categories/searchpaginated?name=${name}&size=${categoryPage.size}&page=${pageNumber}'/>">
-                        ${pageNumber}
-                    </a>
+    <c:if test="${categoryPage.totalPages > 1}">
+        <ul class="pagination">
+            <c:forEach items="${pageNumbers}" var="pageNumber">
+                <li class="${pageNumber == categoryPage.number + 1 ? 'active' : ''}">
+                    <a href="<c:url value='/admin/categories/searchpaginated'>
+                                 <c:param name='name' value='${name}'/>
+                                 <c:param name='size' value='${categoryPage.size}'/>
+                                 <c:param name='page' value='${pageNumber}'/>
+                             </c:url>">${pageNumber}</a>
                 </li>
-            </c:if>
-        </c:forEach>
-    </ul>
-</c:if>
+            </c:forEach>
+        </ul>
+    </c:if>
+</div>

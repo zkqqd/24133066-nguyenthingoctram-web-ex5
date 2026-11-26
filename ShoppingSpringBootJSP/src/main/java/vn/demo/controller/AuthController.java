@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import vn.demo.entity.User;
@@ -20,16 +21,21 @@ public class AuthController {
 
     @GetMapping("/register")
     public String registerPage(Model model) {
-        model.addAttribute("user", new User());
+        if (!model.containsAttribute("user")) {
+            model.addAttribute("user", new User());
+        }
         return "auth/register";
     }
 
     @PostMapping("/register")
-    public String doRegister(@ModelAttribute("user") User user, Model model) {
+    public String doRegister(@ModelAttribute("user") User user,
+                             Model model,
+                             RedirectAttributes redirectAttributes) {
         try {
             userService.register(user);
-            model.addAttribute("message", "Đăng ký thành công! Vui lòng đăng nhập.");
-            return "auth/login";
+     
+            redirectAttributes.addFlashAttribute("message", "Đăng ký thành công! Vui lòng đăng nhập.");
+            return "redirect:/login";
         } catch (IllegalArgumentException e) {
             model.addAttribute("alert", e.getMessage());
             return "auth/register";
@@ -46,9 +52,10 @@ public class AuthController {
                           @RequestParam String password,
                           HttpSession session,
                           Model model) {
-        User user = userService.login(username, password);
+        User user = userService.login(username.trim(), password);
         if (user == null) {
             model.addAttribute("alert", "Sai tên đăng nhập hoặc mật khẩu!");
+            model.addAttribute("username", username);
             return "auth/login";
         }
         session.setAttribute("account", user);
