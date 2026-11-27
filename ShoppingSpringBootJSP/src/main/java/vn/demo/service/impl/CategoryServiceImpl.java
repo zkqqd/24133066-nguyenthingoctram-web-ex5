@@ -1,5 +1,7 @@
 package vn.demo.service.impl;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,5 +30,20 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Page<Category> findByNameContaining(String keyword, Pageable page) {
         return categoryRepository.findByNameContaining(keyword, page);
+    }
+
+    @Override
+    public Optional<Category> findById(Long id) {
+        return categoryRepository.findById(id);
+    }
+
+    @Override
+    public Category save(Category category) {
+        return categoryRepository.save(category);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        categoryRepository.deleteById(id);
     }
 }
